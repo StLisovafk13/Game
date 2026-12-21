@@ -1,0 +1,638 @@
+@font-face {
+  font-family: Oswald;
+  src: url(font.woff2);
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+:root {
+  --hot: #ff612b;
+  --line: #c5deff47;
+  color: #f6fbff;
+  font:
+    16px Arial,
+    sans-serif;
+}
+body {
+  margin: 0;
+  background: #0b1c33;
+  overflow: hidden;
+  user-select: none;
+}
+canvas,
+#shade,
+main,
+#hud {
+  position: absolute;
+  inset: 0;
+}
+#shade {
+  background:
+    linear-gradient(90deg, #030c1cea, #061224a3 31%, transparent 63%),
+    linear-gradient(
+      0deg,
+      #030b19ed,
+      transparent 32%,
+      transparent 80%,
+      #02091973
+    );
+  pointer-events: none;
+}
+header,
+footer,
+nav,
+.row,
+aside,
+strong,
+label {
+  display: flex;
+  align-items: center;
+}
+header,
+footer {
+  position: absolute;
+  left: 5vw;
+  right: 5vw;
+  justify-content: space-between;
+  z-index: 2;
+}
+header {
+  top: 4vh;
+}
+strong {
+  font-size: 21px;
+  letter-spacing: -0.8px;
+  font-weight: 950;
+  font-style: italic;
+}
+svg,
+em,
+i,
+b,
+.kicker {
+  color: var(--hot);
+}
+svg {
+  margin-right: 10px;
+}
+i {
+  margin-left: 5px;
+}
+button,
+select,
+input {
+  color: white;
+  border: 1px solid var(--line);
+  background: #101f35b8;
+  border-radius: 7px;
+  padding: 0 18px;
+  height: clamp(40px, 6.5vh, 60px);
+  font: bold 16px Arial;
+  cursor: pointer;
+  width: 100%;
+  transition: 0.16s;
+}
+button:hover,
+button:focus-visible {
+  background: #324c6a;
+  border-color: #e4eeff;
+}
+button:active {
+  transform: scale(0.985);
+}
+nav,
+.row {
+  gap: 9px;
+}
+nav button,
+aside button,
+#pause {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 22px;
+}
+section {
+  position: absolute;
+  left: 6vw;
+  top: 48%;
+  transform: translateY(-47%);
+  width: clamp(310px, 27vw, 420px);
+}
+small {
+  display: block;
+  font: bold 12px Arial;
+  letter-spacing: 2.5px;
+}
+.kicker:before {
+  content: "";
+  display: inline-block;
+  border-top: 3px solid;
+  width: 31px;
+  vertical-align: middle;
+  margin-right: 12px;
+}
+h1,
+h2,
+#speed,
+#timer,
+#tip {
+  font-family: Oswald, Impact, Arial, sans-serif;
+  transform: skew(-9deg);
+  margin: 0;
+  line-height: 1;
+}
+h1 {
+  font-size: min(7.4vw, 11.5vh);
+  margin: 2vh 0 4.8vh;
+  letter-spacing: -0.035em;
+}
+em {
+  font-style: normal;
+}
+.tabs {
+  border-bottom: 1px solid var(--line);
+  gap: 0;
+}
+.tabs button,
+.plain {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  color: #b4c2d7;
+  height: 40px;
+}
+.tabs .selected,
+.tabs button:hover {
+  color: white;
+  border-bottom: 3px solid var(--hot);
+}
+p,
+#spec,
+footer,
+#meters,
+label {
+  color: #c4d1e4;
+  font-size: 14px;
+  line-height: 1.6;
+}
+p {
+  margin: 1.7vh 0 2.5vh;
+}
+.primary,
+#net {
+  text-align: left;
+  padding: 0 24px;
+}
+.primary {
+  background: var(--hot);
+  color: white;
+  border: none;
+  font-size: 18px;
+  box-shadow: 0 6px 26px #fc521330;
+}
+.primary:hover {
+  background: #ff804c;
+}
+b {
+  float: right;
+}
+.primary b {
+  color: white;
+}
+#net,
+.plain,
+dialog button {
+  margin-top: 10px;
+}
+.plain {
+  font-size: 14px;
+}
+.plain:hover {
+  color: white;
+}
+aside {
+  position: absolute;
+  bottom: 14vh;
+  right: 12%;
+  gap: 20px;
+  text-align: center;
+  text-shadow: 0 2px 7px #000;
+}
+aside div {
+  width: clamp(210px, 19vw, 300px);
+}
+aside strong {
+  justify-content: center;
+  font-size: clamp(21px, 2vw, 32px);
+  margin: 6px 0 2px;
+}
+aside button {
+  border-radius: 50%;
+  font-size: 29px;
+  background: #08192e80;
+}
+#model {
+  font-size: 11px;
+  color: #ff935e;
+}
+footer {
+  bottom: 3.5vh;
+  border-top: 1px solid #b7d8ff35;
+  padding-top: 2.4vh;
+  justify-content: center;
+  gap: 3vw;
+  pointer-events: none;
+  font-size: 13px;
+}
+kbd {
+  border: 1px solid var(--line);
+  color: white;
+  border-radius: 4px;
+  padding: 4px 7px;
+  font: bold 12px Arial;
+  margin-right: 5px;
+  background: #13213a99;
+}
+dialog {
+  width: min(430px, 94vw);
+  background: #09162af5;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  color: white;
+  padding: 32px;
+}
+dialog::backdrop {
+  background: #02081492;
+  backdrop-filter: blur(6px);
+}
+h2 {
+  font-size: 38px;
+  margin-bottom: 24px;
+}
+input,
+select {
+  background: #15263f;
+  margin: 5px 0;
+  cursor: text;
+}
+select {
+  width: 110px;
+  cursor: pointer;
+}
+label {
+  justify-content: space-between;
+}
+#hud {
+  background: linear-gradient(
+    0deg,
+    #041021b0,
+    transparent 22%,
+    transparent 75%,
+    #041021aa
+  );
+  text-shadow: 0 2px 7px #071427;
+}
+.meter,
+#note,
+#speed,
+#ranking,
+#tip,
+#pause {
+  position: absolute;
+}
+.meter {
+  left: 4%;
+  top: 5%;
+  width: min(23vw, 245px);
+}
+#timer {
+  font: 700 32px Arial;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  display: block;
+  margin: 8px 0;
+}
+#progress {
+  height: 3px;
+  margin: 10px 0;
+  background: linear-gradient(90deg, var(--hot) var(--p), #ffffff42 var(--p));
+}
+#note,
+#tip {
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+#note {
+  top: 5%;
+  font-size: 19px;
+  line-height: 1.6;
+}
+#note i {
+  font-size: 36px;
+  vertical-align: middle;
+}
+#tip {
+  top: 31%;
+  font-size: clamp(22px, 3vw, 48px);
+}
+#speed {
+  right: 5%;
+  bottom: 12%;
+  font-size: 64px;
+}
+#speed small {
+  text-align: right;
+}
+#pause {
+  right: 4%;
+  top: 5%;
+}
+#ranking {
+  top: 17%;
+  right: 4%;
+  line-height: 1.7;
+  text-align: right;
+}
+body.racing footer {
+  border: none;
+}
+body.racing header,
+body.racing #shade,
+body.racing main,
+body.clear footer,
+body.clear #hud {
+  display: none;
+}
+@media (max-height: 650px) {
+  .kicker,
+  .plain + small {
+    display: none;
+  }
+  h1 {
+    margin: 1vh 0 2vh;
+    font-size: 10vh;
+  }
+  section {
+    top: 51%;
+  }
+  aside {
+    bottom: 12%;
+  }
+  footer {
+    bottom: 2vh;
+    padding-top: 1.5vh;
+  }
+  .plain {
+    margin: 0;
+  }
+}
+@media (max-width: 850px) {
+  aside {
+    right: 4%;
+    gap: 7px;
+  }
+  footer {
+    gap: 1vw;
+    font-size: 11px;
+  }
+  section {
+    left: 4vw;
+    width: 285px;
+  }
+  nav button {
+    width: 36px;
+    height: 36px;
+  }
+}
+@media (max-aspect-ratio: 11/10) {
+  header {
+    top: 2vh;
+  }
+  header strong {
+    font-size: 16px;
+  }
+  svg {
+    width: 32px;
+  }
+  #shade {
+    background: linear-gradient(#030b19a1, transparent 44%, #030b19 73%);
+  }
+  section {
+    top: auto;
+    bottom: 2vh;
+    left: 7%;
+    width: 86%;
+    transform: none;
+  }
+  h1 {
+    position: fixed;
+    top: 9vh;
+    left: 7%;
+    font-size: min(11vw, 6.6vh);
+  }
+  aside {
+    right: 0;
+    width: 100%;
+    justify-content: center;
+    bottom: 41vh;
+  }
+  footer,
+  .kicker {
+    display: none;
+  }
+  #goal {
+    margin: 8px 0;
+  }
+  .plain {
+    margin: 0;
+  }
+  #timer {
+    font-size: 24px;
+  }
+  #speed {
+    font-size: 44px;
+    bottom: 6%;
+  }
+  #ranking {
+    font-size: 12px;
+  }
+}
+@media (max-height: 500px) {
+  header strong,
+  .kicker,
+  footer,
+  h1 {
+    display: none;
+  }
+  header {
+    left: auto;
+  }
+  section {
+    top: 50%;
+    bottom: auto;
+    transform: translateY(-50%);
+  }
+  aside {
+    bottom: 5%;
+  }
+}
+/* Night rally instrumentation */
+body.racing footer {
+  transition: opacity 0.6s;
+}
+body.racing.underway footer {
+  opacity: 0;
+}
+body.racing #hud {
+  background:
+    radial-gradient(ellipse at 50% 48%, transparent 45%, #02030977 110%),
+    linear-gradient(#0008, transparent 20%, transparent 82%, #0004);
+}
+body.racing #speed {
+  bottom: 7%;
+  left: 4%;
+  right: auto;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font: italic bold 40px Arial;
+  font-size: clamp(34px, 5.2vw, 60px);
+  letter-spacing: -1px;
+}
+body.racing #speed small {
+  font: 600 12px Arial;
+  letter-spacing: 1px;
+}
+body.racing #speed:after {
+  content: "";
+  height: 3px;
+  position: absolute;
+  bottom: -8px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    #ffa042 var(--wheelSlip),
+    transparent var(--wheelSlip)
+  );
+}
+body.racing #timer {
+  font: 500 clamp(18px, 2vw, 27px) Arial;
+  letter-spacing: 0.03em;
+  transform: none;
+}
+body.racing .meter {
+  width: clamp(105px, 17vw, 220px);
+}
+body.racing #note {
+  font: 500 16px Arial;
+  line-height: 1.35;
+}
+body.racing #note i {
+  color: #ffe8c7;
+  margin-right: 8px;
+}
+body.racing #event {
+  color: #ffc480;
+  font-size: 10px;
+}
+body.racing #pause {
+  background: #0a0d1266;
+  border-radius: 50%;
+}
+body.racing #tip {
+  font: 600 19px Arial;
+  letter-spacing: 0.03em;
+}
+body.inside.underway #ranking {
+  top: 29%;
+}
+button:disabled,
+button:disabled:hover {
+  opacity: 0.52;
+  cursor: default;
+  background: #172639;
+}
+.roster > div,
+.capacity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.roster > div {
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+  font-size: 14px;
+}
+.roster span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.roster small {
+  margin-left: auto;
+  color: #a6b9ce;
+  white-space: nowrap;
+}
+.roster i {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+#code {
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+.rival,
+#ranking div {
+  background: #051323be;
+  color: white;
+  text-shadow: 0 1px 3px #000;
+  white-space: nowrap;
+}
+.rival {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  border: 1px solid;
+  border-radius: 6px;
+  pointer-events: none;
+  font: bold 12px Arial;
+  padding: 5px 9px;
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#ranking div {
+  margin-bottom: 3px;
+  padding: 2px 8px;
+  font-size: clamp(11px, 1.12vw, 15px);
+}
+body.racing:not(.underway) #ranking {
+  top: 14%;
+}
+@media (max-height: 700px) {
+  dialog {
+    padding: 18px;
+  }
+  dialog button {
+    height: 41px;
+    margin-top: 7px;
+  }
+  dialog h2 {
+    font-size: 30px;
+    margin-bottom: 12px;
+  }
+}
+body.racing #tip.countdown {
+  font:
+    italic 700 clamp(48px, 8vh, 86px) Oswald,
+    Arial,
+    sans-serif;
+  color: white;
+  text-shadow: 0 4px 16px #07101f;
+}

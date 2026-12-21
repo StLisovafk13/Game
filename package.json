@@ -1,0 +1,20 @@
+{
+  "name": "game",
+  "version": "1.0.0",
+  "description": "Полярный рывок — зимняя аркада для 1–4 игроков",
+  "main": "server.js",
+  "scripts": {
+    "test": "node test.js",
+    "start": "node server.js",
+    "build": "node build.js"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "dependencies": {
+    "@fontsource/oswald": "^5.3.1",
+    "peerjs": "^1.5.5",
+    "three": "^0.188.0",
+    "ws": "^8.23.4"
+  }
+}

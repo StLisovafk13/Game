@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <link rel="icon" href="data:," />
+  <title>Полярный рывок — зимнее ралли</title>
+  <link rel="stylesheet" href="style.css" />
+  <body>
+    <div id="shade"></div>
+    <header>
+      <strong
+        ><svg width="47" height="32" viewBox="0 0 47 32">
+          <path
+            fill="currentColor"
+            d="M0 29 18 2l8 12 5-7 16 22H27l-9-15-5 8h7l4 7zm30-10 3 4h3l-5-7z"
+          />
+        </svg>
+        ARCTIC <i>RALLY</i></strong
+      >
+      <nav>
+        <button id="sound" title="Звук (M)" aria-label="Звук">♪</button
+        ><button id="full" title="На весь экран (F)" aria-label="На весь экран">
+          ⛶</button
+        ><button id="options" title="Настройки" aria-label="Настройки">
+          ⚙
+        </button>
+      </nav>
+    </header>
+    <main id="menu">
+      <section>
+        <small class="kicker">ЗИМНЯЯ СЕРИЯ &nbsp; / &nbsp; 01</small>
+        <h1>ПОЛЯРНЫЙ<br /><em>РЫВОК</em></h1>
+        <div class="row tabs">
+          <button id="sprint" class="selected">Спринт</button
+          ><button id="rally">∞ &nbsp; Ралли</button>
+        </div>
+        <p id="goal"></p>
+        <button id="start" class="primary">На старт <b>❯❯</b></button>
+        <button id="net">Сетевая игра <b>↗</b></button>
+        <button class="plain" id="records">Мои рекорды</button>
+      </section>
+      <aside>
+        <button id="prev" aria-label="Предыдущий транспорт">‹</button>
+        <div>
+          <small id="model"></small><strong id="car"></strong
+          ><span id="spec"></span>
+        </div>
+        <button id="next" aria-label="Следующий транспорт">›</button>
+      </aside>
+    </main>
+    <div id="hud" hidden>
+      <div class="meter">
+        <small id="event"></small><strong id="timer"></strong>
+        <div id="progress"></div>
+        <span id="meters"></span>
+      </div>
+      <div id="note"></div>
+      <div id="ranking"></div>
+      <button id="pause" aria-label="Пауза">Ⅱ</button>
+      <div id="speed"></div>
+      <div id="tip"></div>
+    </div>
+    <footer>
+      <span><kbd>W S</kbd> Газ / тормоз</span><span><kbd>A D</kbd> Руль</span
+      ><span><kbd>Пробел</kbd> Ручник</span><span><kbd>C</kbd> Камера</span
+      ><span><kbd>Esc</kbd> Пауза</span>
+    </footer>
+    <dialog>
+      <div id="panel"></div>
+      <div id="settings" hidden>
+        <h2>Настройки</h2>
+        <label
+          >Масштаб рендера
+          <select id="quality">
+            <option value=".6">60%</option>
+            <option value=".8">80%</option>
+            <option value="1" selected>100%</option>
+          </select></label
+        >
+        <p>
+          WASD или стрелки — движение<br />Пробел — ручник · C — камера<br />Мышь
+          — осмотр · E — дворник<br />H — интерфейс · M — звук · F — полный
+          экран<br />R — повтор · Esc / P — пауза
+        </p>
+        <button id="back">Назад</button>
+      </div>
+    </dialog>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

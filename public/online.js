@@ -1,0 +1,152 @@
+import { Room, newCode } from "./room.js";
+
+// The static build injects PeerJS. LAN sessions use the Node WebSocket endpoint.
+export function online(hello) {
+  if (!document.querySelector("#peer-lib"))
+    return new WebSocket(
+      (location.protocol === "https:" ? "wss://" : "ws://") + location.host,
+    );
+  const code = hello.create ? newCode() : hello.code;
+  const address = "arctic-rally-1-" + code;
+  let peer,
+    channel,
+    room,
+    timer,
+    closed = false;
+  const timeout = setTimeout(
+    () =>
+      close(
+        "Не удалось установить WebRTC-соединение. Проверьте код и доступ к сети.",
+      ),
+    22000,
+  );
+  const ws = {
+    readyState: 0,
+    send(data) {
+      if (room) room.message(local, JSON.parse(data));
+      else if (channel?.open) channel.send(data);
+    },
+    close: () => close("Вы покинули комнату."),
+  };
+  function close(reason) {
+    if (closed) return;
+    closed = true;
+    ws.readyState = 3;
+    clearTimeout(timeout);
+    clearInterval(timer);
+    peer?.destroy();
+    ws.onclose?.({ reason });
+  }
+  function receive(data) {
+    if (closed || typeof data !== "string" || data.length > 8000) return;
+    try {
+      const m = JSON.parse(data);
+      if (m.refused) return close("Все места заняты или гонка уже началась.");
+      if (!Number.isInteger(m.id)) {
+        if (
+          !Array.isArray(m.players) ||
+          !m.players.length ||
+          m.players.length > 4 ||
+          m.code !== code ||
+          !m.players.every(
+            (p) =>
+              Number.isInteger(p.id) &&
+              [0, 1, 2, 3].includes(p.car) &&
+              typeof p.name === "string" &&
+              ["x", "s", "v", "angle", "time", "slip", "steer"].every((k) =>
+                Number.isFinite(p[k]),
+              ),
+          )
+        )
+          throw Error();
+      }
+      clearTimeout(timeout);
+    } catch {
+      return close("Ошибка данных комнаты.");
+    }
+    ws.onmessage?.({ data });
+  }
+  const local = { write: receive };
+  function accept(conn) {
+    if (!room) return conn.close();
+    const pending = setTimeout(() => conn.close(), 12000);
+    const guest = {
+      write: (packet) => {
+        if (conn.open && conn.dataChannel.bufferedAmount < 64000)
+          conn.send(packet);
+      },
+    };
+    conn.on("data", (data) => {
+      if (typeof data !== "string" || data.length > 1024) return;
+      let msg;
+      try {
+        msg = JSON.parse(data);
+      } catch {
+        return;
+      }
+      if (!msg) return;
+      if (guest.p) return room.message(guest, msg);
+      clearTimeout(pending);
+      if (msg.code !== code || !room.add(guest, msg)) {
+        conn.send(JSON.stringify({ refused: true }));
+        setTimeout(() => conn.close(), 400);
+      }
+    });
+    const leave = () => {
+      clearTimeout(pending);
+      room.remove(guest);
+    };
+    conn.on("close", leave);
+    conn.on("error", leave);
+  }
+  queueMicrotask(() => {
+    if (closed) return;
+    if (!window.Peer)
+      return close("Библиотека WebRTC не загружена. Обновите страницу.");
+    peer = new window.Peer(
+      hello.create ? address : "racer-" + crypto.randomUUID(),
+      { secure: true },
+    );
+    peer.on("error", (err) => {
+      if (
+        hello.create &&
+        room &&
+        ["webrtc", "peer-unavailable"].includes(err.type)
+      )
+        return;
+      close(
+        err.type === "peer-unavailable"
+          ? "Комната не найдена. Проверьте код."
+          : "Не удалось подключиться к PeerJS. Попробуйте ещё раз.",
+      );
+    });
+    peer.on("disconnected", () => {
+      if (!closed && !peer.destroyed) peer.reconnect();
+    });
+    peer.on("connection", accept);
+    peer.on("open", () => {
+      if (ws.readyState !== 0) return;
+      if (hello.create) {
+        ws.readyState = 1;
+        room = new Room(code, hello);
+        room.add(local, hello);
+        timer = setInterval(() => room.advance(), 10);
+      } else if (!channel) {
+        channel = peer.connect(address, {
+          reliable: true,
+          serialization: "json",
+        });
+        channel.on("open", () => {
+          ws.readyState = 1;
+          ws.onopen?.();
+        });
+        channel.on("data", receive);
+        channel.on("close", () =>
+          close("Ведущий отключился или закрыл комнату."),
+        );
+        channel.on("error", () => close("Связь с ведущим потеряна."));
+      }
+    });
+  });
+  return ws;
+}
