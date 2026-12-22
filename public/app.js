@@ -1,4 +1,4 @@
-import { online } from "./online.js?v=2";
+import { online } from "./online.js?v=3";
 import { prepareCars, colors } from "./view.js";
 import { road, vehicles, driver, drive, clock, finish } from "./race.js";
 import { render, resize } from "./view.js";
@@ -119,6 +119,9 @@ function home() {
   preview();
 }
 function begin() {
+  pending = [];
+  sequence = 0;
+  received = 0;
   dialog.close();
   menu = paused = false;
   look = keys = 0;
@@ -139,10 +142,40 @@ $("start").onclick = () => {
 function send(data) {
   if (socket?.readyState === 1) socket.send(JSON.stringify(data));
 }
+// Replay only local commands that the authoritative simulation hasn't received.
+// The host alone decides race time, collisions and results.
+let pending = [],
+  sequence = 0,
+  received = 0;
+function projection(snapshot, now) {
+  const own = snapshot.id === id;
+  const start = own && pending.length ? pending[0].at : received;
+  const from = Math.max(start, now - (own ? 450 : 150));
+  const predicted = { ...snapshot };
+  if (!own) {
+    const dt = (now - from) / 1000;
+    predicted.s +=
+      (snapshot.v * dt) / Math.hypot(1, road(snapshot.s, seed).slope);
+    predicted.x += snapshot.side * dt;
+    return predicted;
+  }
+  let index = 0;
+  for (let at = from; at + 8 < now; at += 1000 / 60) {
+    while (index + 1 < pending.length && pending[index + 1].at <= at) index++;
+    drive(predicted, pending[index]?.keys ?? keys, 1 / 60, mode, seed);
+    if (predicted.status) return snapshot;
+  }
+  return predicted;
+}
 function input(n) {
   if (keys !== n) {
     keys = n;
-    send({ keys });
+    if (room && !me.status) {
+      const seq = ++sequence;
+      pending.push({ seq, keys, at: performance.now() });
+      if (pending.length > 64) pending.shift();
+      send({ keys, seq });
+    }
   }
 }
 function resume() {
@@ -386,6 +419,12 @@ function connect(create, backup = false) {
       players = [];
       begin();
     }
+    received = performance.now();
+    const ack = targets.find((t) => t.id === id)?.ack || 0;
+    pending = pending.filter(
+      (cmd) => cmd.seq > ack && cmd.at > received - 1200,
+    );
+    if (msg.count > 0) pending = [];
     players = targets.map((t) => {
       const p = players.find((a) => a.id === t.id);
       return p && !t.status
@@ -540,8 +579,13 @@ function frame(now) {
   if (!menu) {
     if (room) {
       players.forEach((p, i) => {
+        if (p.status) return;
+        const snapshot = targets[i];
+        const target =
+          room.count > 0 ? snapshot : projection(snapshot, performance.now());
+        for (const key of ["v", "steer", "slip", "brake"]) p[key] = target[key];
         for (const key of ["s", "x", "angle"])
-          p[key] += (targets[i][key] - p[key]) * (1 - Math.exp(-dt * 21));
+          p[key] += (target[key] - p[key]) * (1 - Math.exp(-dt * 26));
       });
     } else if (!paused && !me.status) {
       debt += dt;
@@ -553,7 +597,7 @@ function frame(now) {
     }
     if (now > update) {
       hud();
-      update = now + 50;
+      update = now + (room ? 16 : 50);
     }
   }
   if (audio) {

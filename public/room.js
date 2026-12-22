@@ -100,7 +100,10 @@ export class Room {
       if (m.leaveRace && !c.p.status) {
         c.p.status = "Сход";
         c.p.v = 0;
-      } else if (Number.isInteger(m.keys)) c.keys = m.keys & 31;
+      } else if (Number.isInteger(m.keys)) {
+        c.keys = m.keys & 31;
+        if (Number.isSafeInteger(m.seq)) c.p.ack = m.seq;
+      }
     }
   }
   advance(now = performance.now()) {

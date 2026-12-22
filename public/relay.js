@@ -1,4 +1,4 @@
-import { Room, newCode } from "./room.js";
+import { Room, newCode } from "./room.js?v=3";
 
 // Relay rooms have a longer invitation. Only the hash goes into the public topic.
 export async function relay(ws, hello, receive, close) {

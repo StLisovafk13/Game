@@ -1,4 +1,4 @@
-import { Room, newCode } from "./room.js";
+import { Room, newCode } from "./room.js?v=3";
 
 // The static build injects PeerJS. LAN sessions use the Node WebSocket endpoint.
 export function online(hello) {
@@ -21,7 +21,7 @@ export function online(hello) {
     clearTimeout(timeout);
     peer?.destroy();
     deadline = setTimeout(() => close("Нет ответа резервного канала."), 22000);
-    import("./relay.js")
+    import("./relay.js?v=3")
       .then((m) => m.relay(ws, hello, receive, close))
       .catch(() => close("Не удалось загрузить резервный канал."));
   }
