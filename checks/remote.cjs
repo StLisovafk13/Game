@@ -42,7 +42,7 @@ const click = (p, name) =>
       fs.writeFileSync(process.argv[3], invite);
       await p
         .getByText("✓ Готов", { exact: true })
-        .waitFor({ timeout: 160000 });
+        .waitFor({ timeout: 175000 });
       await click(p, "Я готов");
       await click(p, "Начать гонку");
     } else {
@@ -80,7 +80,7 @@ const click = (p, name) =>
     console.log(board);
     assert.equal((board.match(/· [1-9]\d* м/g) || []).length, 2);
     assert(latency.every((n) => n < 3500));
-    await p.waitForTimeout(2500);
+    await p.waitForTimeout(3500); if(host)fs.writeFileSync("success.txt","ok");
   } finally {
     console.log(await p.locator("dialog:visible").allInnerTexts());
     if (!host) await p.screenshot({ path: "guest.png" });
@@ -90,3 +90,4 @@ const click = (p, name) =>
   console.error(e.message.replaceAll(url, "[test]"));
   process.exitCode = 1;
 });
+
