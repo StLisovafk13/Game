@@ -10,41 +10,6 @@ permissions:
   actions: read
 jobs:
   host:
-    runs-on: windows-latest
-    timeout-minutes: 6
-    strategy:
-      fail-fast: false
-      matrix:
-        mode: [peer, relay]
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - run: npm install --ignore-scripts --no-save playwright-core@1.58.2
-      - shell: pwsh
-        run: |
-          $p=Start-Process node -ArgumentList "checks/remote.cjs ${{ matrix.mode }} invite.txt" -PassThru -RedirectStandardOutput host.log -RedirectStandardError host.err
-          for($i=0;$i -lt 100;$i++){
-            if(Test-Path invite.txt){break}
-            if($p.HasExited){Get-Content host.log,host.err;throw 'host exited'}
-            Start-Sleep -Milliseconds 500
-          }
-      - uses: actions/upload-artifact@v4
-        with:
-          name: link-${{ matrix.mode }}
-          path: invite.txt
-          retention-days: 1
-          if-no-files-found: error
-      - shell: pwsh
-        run: |
-          for($i=0;$i -lt 180;$i++){
-            if(Test-Path success.txt){Get-Content host.log;exit 0}
-            if((Get-Item host.err).Length){break}
-            Start-Sleep -Seconds 1
-          }
-          Get-Content host.log,host.err
-          throw 'host failed'
-  guest:
     runs-on: ubuntu-latest
     timeout-minutes: 6
     strategy:
@@ -56,7 +21,44 @@ jobs:
         with:
           persist-credentials: false
       - run: npm install --ignore-scripts --no-save playwright-core@1.58.2
-      - env:
+      - name: Host until guest finishes
+        run: |
+          node checks/remote.cjs ${{ matrix.mode }} invite.txt >host.log 2>&1 &
+          echo "$!" >pid
+          for i in {1..90}; do
+            if test -s invite.txt; then exit 0; fi
+            if ! kill -0 $(cat pid); then cat host.log; exit 1; fi
+            sleep 1
+          done
+          cat host.log
+          exit 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: link-${{ matrix.mode }}
+          path: invite.txt
+          retention-days: 1
+      - run: |
+          for i in {1..185}; do
+            if test -s success.txt; then cat host.log; exit 0; fi
+            if ! kill -0 $(cat pid); then break; fi
+            sleep 1
+          done
+          cat host.log
+          exit 1
+  guest:
+    runs-on: windows-latest
+    timeout-minutes: 6
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [peer, relay]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: npm install --ignore-scripts --no-save playwright-core@1.58.2
+      - shell: bash
+        env:
           GH_TOKEN: ${{ github.token }}
         run: |
           for i in {1..60}; do

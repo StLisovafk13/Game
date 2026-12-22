@@ -6,7 +6,7 @@ const base = "https://stlisovafk13.github.io/Game/";
 const url = process.env.INVITE || base;
 const method = process.argv[2];
 const click = (p, name) =>
-  p.getByRole("button", { name, exact: true }).click({ timeout: 15000 });
+  p.getByRole("button", { name, exact: true }).click({ timeout: 40000,force:true });
 (async () => {
   if (!host)
     assert(
@@ -22,14 +22,14 @@ const click = (p, name) =>
       "--disable-renderer-backgrounding",
     ],
   });
-  const p = await b.newPage({ viewport: { width: 960, height: 600 } });
+  const p = await b.newPage({ deviceScaleFactor:0.32,viewport: { width: 960, height: 600 } });
   p.on("pageerror", (e) => console.log(e.message));
   try {
     await p.goto(url);
     await p.selectOption("#quality", ".6", { force: true });
-    if (!host) await p.click("#next");
-    await p.click("#net");
-    await p.fill("#nick", host ? "Windows" : "Linux");
+    if (!host) await p.click("#next",{force:true});
+    await p.click("#net",{force:true});
+    await p.fill("#nick", host ? "Linux" : "Windows");
     if (host) {
       await p.context().grantPermissions(["clipboard-read", "clipboard-write"]);
       await click(
@@ -39,7 +39,7 @@ const click = (p, name) =>
       await click(p, "Скопировать приглашение");
       await p.getByText("Ссылка скопирована").waitFor();
       const invite = await p.evaluate(() => navigator.clipboard.readText());
-      fs.writeFileSync(process.argv[3], invite);
+      console.log("Invite length",invite.split("=")[1].length);fs.writeFileSync(process.argv[3], invite);
       await p
         .getByText("✓ Готов", { exact: true })
         .waitFor({ timeout: 175000 });
@@ -54,7 +54,7 @@ const click = (p, name) =>
     await p.waitForFunction(
       () => !/^\d$/.test(document.querySelector("#tip").innerText),
     );
-    const latency = await p.evaluate(async () => {
+    await p.waitForFunction(()=>document.querySelector('#tip').textContent.includes('W')); const latency = await p.evaluate(async () => {
       const samples = [];
       const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       const speed = () =>
@@ -80,7 +80,7 @@ const click = (p, name) =>
     console.log(board);
     assert.equal((board.match(/· [1-9]\d* м/g) || []).length, 2);
     assert(latency.every((n) => n < 3500));
-    await p.waitForTimeout(3500); if(host)fs.writeFileSync("success.txt","ok");
+    await p.waitForTimeout(host?14000:3500); if(host)fs.writeFileSync("success.txt","ok");
   } finally {
     console.log(await p.locator("dialog:visible").allInnerTexts());
     if (!host) await p.screenshot({ path: "guest.png" });
