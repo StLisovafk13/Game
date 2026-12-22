@@ -1,0 +1,28 @@
+name: Internet race check
+on:
+  workflow_dispatch:
+    inputs:
+      invite:
+        description: "Temporary test room URL only"
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  guest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: npm install --ignore-scripts --no-save playwright-core@1.58.2
+      - run: node checks/remote.cjs
+        env:
+          INVITE: ${{ inputs.invite }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: guest
+          path: guest.png
+          retention-days: 1
