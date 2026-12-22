@@ -636,3 +636,10 @@ body.racing #tip.countdown {
   color: white;
   text-shadow: 0 4px 16px #07101f;
 }
+dialog h2 {
+  overflow-wrap: anywhere;
+}
+dialog:has(.roster) h2 {
+  font-size: clamp(18px, 4vw, 25px);
+  user-select: text;
+}

@@ -13,12 +13,26 @@ export function online(hello) {
     room,
     timer,
     closed = false;
+  let backup = false,
+    deadline;
+  function fallback() {
+    if (closed || backup) return;
+    backup = true;
+    clearTimeout(timeout);
+    peer?.destroy();
+    deadline = setTimeout(() => close("Нет ответа резервного канала."), 22000);
+    import("./relay.js")
+      .then((m) => m.relay(ws, hello, receive, close))
+      .catch(() => close("Не удалось загрузить резервный канал."));
+  }
   const timeout = setTimeout(
     () =>
-      close(
-        "Не удалось установить WebRTC-соединение. Проверьте код и доступ к сети.",
-      ),
-    22000,
+      hello.create
+        ? fallback()
+        : close(
+            "Не удалось установить WebRTC-соединение. Проверьте код и доступ к сети.",
+          ),
+    hello.create ? 7000 : 22000,
   );
   const ws = {
     readyState: 0,
@@ -33,6 +47,8 @@ export function online(hello) {
     closed = true;
     ws.readyState = 3;
     clearTimeout(timeout);
+    clearTimeout(deadline);
+    ws.stopRelay?.();
     clearInterval(timer);
     peer?.destroy();
     ws.onclose?.({ reason });
@@ -47,7 +63,8 @@ export function online(hello) {
           !Array.isArray(m.players) ||
           !m.players.length ||
           m.players.length > 4 ||
-          m.code !== code ||
+          (!hello.create && m.code !== code) ||
+          ![2, 3, 4].includes(m.size) ||
           !m.players.every(
             (p) =>
               Number.isInteger(p.id) &&
@@ -61,6 +78,7 @@ export function online(hello) {
           throw Error();
       }
       clearTimeout(timeout);
+      clearTimeout(deadline);
     } catch {
       return close("Ошибка данных комнаты.");
     }
@@ -101,13 +119,29 @@ export function online(hello) {
   }
   queueMicrotask(() => {
     if (closed) return;
+    if (
+      hello.backup ||
+      (!hello.create && code.length === 19) ||
+      (hello.create && (!window.Peer || !window.RTCPeerConnection))
+    )
+      return fallback();
     if (!window.Peer)
       return close("Библиотека WebRTC не загружена. Обновите страницу.");
-    peer = new window.Peer(
-      hello.create ? address : "racer-" + crypto.randomUUID(),
-      { secure: true },
-    );
+    try {
+      peer = new window.Peer(
+        hello.create ? address : "racer-" + crypto.randomUUID(),
+        { secure: true },
+      );
+    } catch {
+      return hello.create
+        ? fallback()
+        : close(
+            "Браузер не поддерживает WebRTC. Попросите ведущего создать комнату без PeerJS.",
+          );
+    }
     peer.on("error", (err) => {
+      if (backup || closed) return;
+      if (hello.create && !room) return fallback();
       if (
         hello.create &&
         room &&
@@ -117,15 +151,17 @@ export function online(hello) {
       close(
         err.type === "peer-unavailable"
           ? "Комната не найдена. Проверьте код."
-          : "Не удалось подключиться к PeerJS. Попробуйте ещё раз.",
+          : "Ошибка PeerJS (" +
+              err.type +
+              "). Попросите ведущего создать комнату без PeerJS.",
       );
     });
     peer.on("disconnected", () => {
-      if (!closed && !peer.destroyed) peer.reconnect();
+      if (!backup && !closed && !peer.destroyed) peer.reconnect();
     });
     peer.on("connection", accept);
     peer.on("open", () => {
-      if (ws.readyState !== 0) return;
+      if (backup || ws.readyState !== 0) return;
       if (hello.create) {
         ws.readyState = 1;
         room = new Room(code, hello);

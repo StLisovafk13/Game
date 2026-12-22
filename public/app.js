@@ -1,4 +1,4 @@
-import { online } from "./online.js";
+import { online } from "./online.js?v=2";
 import { prepareCars, colors } from "./view.js";
 import { road, vehicles, driver, drive, clock, finish } from "./race.js";
 import { render, resize } from "./view.js";
@@ -225,21 +225,26 @@ function result(record) {
 $("net").onclick = () => {
   modal("Сетевая игра", "До 4 игроков. Выберите транспорт в главном меню.", [
     ["Создать комнату", () => connect(true)],
+    ...(document.querySelector("#peer-lib")
+      ? [["Создать без PeerJS", () => connect(true, true)]]
+      : []),
     ["Войти по коду", () => connect(false)],
     ["Назад", home],
   ]);
   const p = $("panel").querySelector("p");
   p.insertAdjacentHTML(
     "afterend",
-    '<input id="nick" maxlength="14" placeholder="Имя водителя"><label class="capacity">Участников с ведущим <select id="size"><option>2</option><option>3</option><option>4</option></select></label><input id="code" maxlength="6" autocomplete="off" placeholder="Код для входа">',
+    '<input id="nick" maxlength="14" placeholder="Имя водителя"><label class="capacity">Участников с ведущим <select id="size"><option>2</option><option>3</option><option>4</option></select></label><input id="code" maxlength="19" autocomplete="off" placeholder="Код для входа">',
   );
   $("code").value = invite;
   if (invite) $("nick").focus();
 };
 const invite =
-  /^#room=([A-Z2-9]{6})$/i.exec(location.hash)?.[1].toUpperCase() || "";
+  /^#room=((?:[A-Z2-9]{6}|[EH][A-Z2-9]{18}))$/i
+    .exec(location.hash)?.[1]
+    .toUpperCase() || "";
 if (invite) {
-  $("net").firstChild.textContent = "Войти в " + invite + " ";
+  $("net").firstChild.textContent = "Войти в " + invite.slice(0, 6) + " ";
   $("goal").textContent = "Выберите транспорт и войдите в комнату.";
 }
 let record = false;
@@ -330,19 +335,20 @@ function lobby(msg) {
     });
 }
 
-function connect(create) {
+function connect(create, backup = false) {
   sound();
   const hello = {
     create,
+    backup,
     size: Number($("size").value),
     code: $("code").value.trim().toUpperCase(),
     mode,
     name: $("nick").value.trim(),
     car,
   };
-  if (!create && !/^[A-Z2-9]{6}$/.test(hello.code)) {
+  if (!create && !/^(?:[A-Z2-9]{6}|[EH][A-Z2-9]{18})$/.test(hello.code)) {
     $("code").focus();
-    $("code").setCustomValidity("Введите шестизначный код комнаты");
+    $("code").setCustomValidity("Введите код из приглашения");
     $("code").reportValidity();
     $("code").oninput = () => $("code").setCustomValidity("");
     return;

@@ -21,10 +21,11 @@ await writeFile(
 for (const [source, name] of [
   ["three/build/three.module.js", "three.module.js"],
   ["three/build/three.core.js", "three.core.js"],
+  ["mqtt/dist/mqtt.esm.js", "mqtt.esm.js"],
   ["peerjs/dist/peerjs.min.js", "peerjs.min.js"],
   ["@fontsource/oswald/files/oswald-cyrillic-700-normal.woff2", "font.woff2"],
-  ...["three", "peerjs", "@fontsource/oswald"].map((pkg) => [
-    pkg + "/LICENSE",
+  ...["three", "mqtt", "peerjs", "@fontsource/oswald"].map((pkg) => [
+    pkg + (pkg === "mqtt" ? "/LICENSE.md" : "/LICENSE"),
     pkg.split("/").pop() + "-license.txt",
   ]),
 ])
